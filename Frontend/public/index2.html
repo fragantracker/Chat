@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>WaveChat</title>
+    
+</head>
+<body>
+    <!-- Authentication Container -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-left">
+            <h1>WaveChat</h1>
+            <p>Connect with anyone using their unique ID. Share messages, photos, videos, and more.</p>
+        </div>
+        <div class="auth-right">
+            <!-- Login Form -->
+            <form class="auth-form" id="loginForm">
+                <h2 class="form-title">Sign In</h2>
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+                </div>
+                <div id="loginError" class="error-message hidden"></div>
+                <button type="submit" class="btn btn-primary" id="loginBtn">Sign In</button>
+                <div class="auth-switch">
+                    <p>Don't have an account? <a href="#" id="showRegister">Sign Up</a></p>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form class="auth-form hidden" id="registerForm">
+                <h2 class="form-title">Create Account</h2>
+                <div class="form-group">
+                    <label for="registerName">Full Name</label>
+                    <input type="text" id="registerName" class="form-control" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" class="form-control" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" class="form-control" placeholder="Create a password" required>
+                </div>
+                <div id="registerError" class="error-message hidden"></div>
+                <button type="submit" class="btn btn-primary" id="registerBtn">Create Account</button>
+                <div class="auth-switch">
+                    <p>Already have an account? <a href="#" id="showLogin">Sign In</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" id="appContainer">
+        <div class="app-wrapper">
+            <!-- Sidebar -->
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-details">
+                            <h3 id="userName">User Name</h3>
+                            <p id="userStatus">Online</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-actions">
+                        <i class="fas fa-users" id="newGroupBtn" title="New Group"></i>
+                        <i class="fas fa-comment-medical" id="newChatBtn" title="New Chat"></i>
+                        <i class="fas fa-ellipsis-v" id="menuBtn" title="Menu"></i>
+                    </div>
+                </div>
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search or start new chat" id="searchInput">
+                    </div>
+                </div>
+                <div class="chats-list" id="chatsList">
+                    <!-- Chats will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-area" id="chatArea">
+                <!-- Welcome Screen (shown when no chat is selected) -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h1 class="welcome-title">WaveChat</h1>
+                    <p class="welcome-text">
+                        Send and receive messages without keeping your phone online.<br>
+                        Use WaveChat on up to 4 linked devices and 1 phone at the same time.
+                    </p>
+                </div>
+
+                <!-- Active Chat (shown when a chat is selected) -->
+                <div class="chat-header hidden" id="activeChatHeader">
+                    <button class="mobile-menu-btn" id="backToChats">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="chat-contact">
+                        <div class="chat-contact-avatar" id="activeChatAvatar">C</div>
+                        <div class="chat-contact-info">
+                            <h3 id="activeChatName">Contact Name</h3>
+                            <p id="activeChatStatus">online</p>
+                        </div>
+                    </div>
+                    <div class="chat-actions">
+                        <i class="fas fa-video"></i>
+                        <i class="fas fa-phone"></i>
+                        <i class="fas fa-ellipsis-v"></i>
+                    </div>
+                </div>
+
+                <div class="messages-container hidden" id="messagesContainer">
+                    <!-- Messages will be loaded here -->
+                </div>
+
+                <div class="input-container hidden" id="inputContainer">
+                    <div class="input-actions">
+                        <i class="far fa-smile" id="emojiBtn"></i>
+                        <i class="fas fa-paperclip" id="attachmentBtn"></i>
+                    </div>
+                    <div class="message-input-container">
+                        <div class="emoji-btn">
+                            <i class="far fa-smile"></i>
+                        </div>
+                        <textarea id="messageInput" placeholder="Type a message" rows="1"></textarea>
+                    </div>
+                    <button class="send-btn" id="sendBtn" disabled>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Chat Modal -->
+    <div class="modal" id="newChatModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">New Chat</h2>
+                <button class="close-modal" id="closeNewChatModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="user">Direct Message</button>
+                    <button class="tab-btn" data-tab="group">Group Chat</button>
+                </div>
+                <div class="tab-content active" id="userTab">
+                    <div class="form-group">
+                        <label for="recipientId">Recipient ID</label>
+                        <input type="text" id="recipientId" class="form-control" placeholder="Enter user ID">
+                    </div>
+                    <button class="btn btn-primary" id="startChatBtn">Start Chat</button>
+                </div>
+                <div class="tab-content hidden" id="groupTab">
+                    <div class="form-group">
+                        <label for="groupName">Group Name</label>
+                        <input type="text" id="groupName" class="form-control" placeholder="Enter group name">
+                    </div>
+                    <div class="form-group">
+                        <label for="addMemberId">Add Member by ID</label>
+                        <div style="display: flex;">
+                            <input type="text" id="addMemberId" class="form-control" placeholder="Enter user ID">
+                            <button class="btn" style="margin-left: 0.5rem; background-color: var(--turquoise); color: white;" id="addMemberBtn">Add</button>
+                        </div>
+                    </div>
+                    <div class="group-members" id="groupMembersList">
+                        <!-- Group members will be added here -->
+                    </div>
+                    <button class="btn btn-primary" id="createGroupBtn">Create Group</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Input (hidden) -->
+    <input type="file" id="fileInput" hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx">
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // DOM Elements
+        const authContainer = document.getElementById('authContainer');
+        const appContainer = document.getElementById('appContainer');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const showRegister = document.getElementById('showRegister');
+        const showLogin = document.getElementById('showLogin');
+        const loginError = document.getElementById('loginError');
+        const registerError = document.getElementById('registerError');
+
+        // App Elements
+        const sidebar = document.getElementById('sidebar');
+        const chatArea = document.getElementById('chatArea');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const activeChatHeader = document.getElementById('activeChatHeader');
+        const messagesContainer = document.getElementById('messagesContainer');
+        const inputContainer = document.getElementById('inputContainer');
+        const chatsList = document.getElementById('chatsList');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userStatus = document.getElementById('userStatus');
+        const newChatBtn = document.getElementById('newChatBtn');
+        const newGroupBtn = document.getElementById('newGroupBtn');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const attachmentBtn = document.getElementById('attachmentBtn');
+        const fileInput = document.getElementById('fileInput');
+        const backToChats = document.getElementById('backToChats');
+        const activeChatName = document.getElementById('activeChatName');
+        const activeChatAvatar = document.getElementById('activeChatAvatar');
+        const activeChatStatus = document.getElementById('activeChatStatus');
+
+        // Modal Elements
+        const newChatModal = document.getElementById('newChatModal');
+        const closeNewChatModal = document.getElementById('closeNewChatModal');
+        const startChatBtn = document.getElementById('startChatBtn');
+        const createGroupBtn = document.getElementById('createGroupBtn');
+        const addMemberBtn = document.getElementById('addMemberBtn');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Application State
+        let currentUser = null;
+        let authToken = null;
+        let socket = null;
+        let chats = [];
+        let currentChat = null;
+        let groupMembers = [];
+        let typingTimer = null;
+
+        // API Base URL
+        const API_BASE = 'http://localhost:3000/api';
+
+        // Switch between login and register forms
+        showRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            loginError.classList.add('hidden');
+        });
+
+        showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            registerError.classList.add('hidden');
+        });
+
+        // Register function
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            if (!name || !email || !password) {
+                showError(registerError, 'Please fill in all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+
+                // Success
+                authToken = data.token;
+                currentUser = data.user;
+                
+                // Initialize socket connection
+                initializeSocket();
+                
+                // Store data
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Switch to app view
+                authContainer.style.display = 'none';
+                appContainer.style.display = 'block';
+                
+                // Update UI
+                updateUserInfo();
+                loadChats();
+
+            } catch (error) {
+                showError(registerError, error.message);
+            }
+        });
+
+        // Login function
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showError(loginError, 'Please fill in all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+
+                // Success
+                authToken = data.token;
+                currentUser = data.user;
+                
+                // Initialize socket connection
+                initializeSocket();
+                
+                // Store data
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Switch to app view
+                authContainer.style.display = 'none';
+                appContainer.style.display = 'block';
+                
+                // Update UI
+                updateUserInfo();
+                loadChats();
+
+            } catch (error) {
+                showError(loginError, error.message);
+            }
+        });
+
+        // Initialize Socket.io
+        function initializeSocket() {
+            socket = io('http://localhost:3000');
+            
+            socket.emit('user_online', currentUser.id);
+            
+            // Listen for new messages
+            socket.on('receive_message', (message) => {
+                if (currentChat && message.chat === currentChat._id) {
+                    // Add message to current chat
+                    if (!currentChat.messages) currentChat.messages = [];
+                    currentChat.messages.push(message);
+                    renderMessages();
+                    
+                    // Mark as read
+                    socket.emit('mark_messages_read', { chatId: currentChat._id });
+                }
+                
+                // Update chat list
+                loadChats();
+            });
+            
+            // Listen for typing indicators
+            socket.on('user_typing', (data) => {
+                showTypingIndicator(data);
+            });
+            
+            socket.on('user_stop_typing', (data) => {
+                hideTypingIndicator(data);
+            });
+            
+            // Listen for user status changes
+            socket.on('user_status_change', (data) => {
+                updateUserStatus(data);
+            });
+        }
+
+        // Update user info in the UI
+        function updateUserInfo() {
+            if (currentUser) {
+                userAvatar.textContent = currentUser.avatar;
+                userName.textContent = currentUser.name;
+                userStatus.textContent = 'Online';
+            }
+        }
+
+        // Load user chats
+        async function loadChats() {
+            try {
+                const response = await fetch(`${API_BASE}/chats`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+                
+                chats = data.chats;
+                renderChats();
+            } catch (error) {
+                console.error('Error loading chats:', error);
+            }
+        }
+
+        // Render chats in the sidebar
+        function renderChats() {
+            chatsList.innerHTML = '';
+            
+            if (chats.length === 0) {
+                chatsList.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--gray);">
+                        <p>No chats yet. Start a new conversation!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            chats.forEach(chat => {
+                const chatItem = document.createElement('div');
+                chatItem.className = 'chat-item';
+                if (currentChat && chat._id === currentChat._id) {
+                    chatItem.classList.add('active');
+                }
+                
+                // Get other participant for direct chats
+                let chatName = chat.name;
+                let chatAvatar = chatName.charAt(0).toUpperCase();
+                
+                if (chat.type === 'direct') {
+                    const otherParticipant = chat.participants.find(p => p._id !== currentUser.id);
+                    if (otherParticipant) {
+                        chatName = otherParticipant.name;
+                        chatAvatar = otherParticipant.avatar;
+                    }
+                }
+                
+                const lastMessage = chat.lastMessage ? 
+                    (chat.lastMessage.content || 'Media message') : 
+                    'No messages yet';
+                
+                chatItem.innerHTML = `
+                    <div class="chat-avatar">${chatAvatar}</div>
+                    <div class="chat-details">
+                        <div class="chat-header">
+                            <div class="chat-name">${chatName}</div>
+                            <div class="chat-time">${formatTime(chat.updatedAt)}</div>
+                        </div>
+                        <div class="chat-preview">
+                            <div class="chat-message">${lastMessage}</div>
+                            <div class="unread-count">1</div>
+                        </div>
+                    </div>
+                `;
+                
+                chatItem.addEventListener('click', () => {
+                    selectChat(chat);
+                });
+                
+                chatsList.appendChild(chatItem);
+            });
+        }
+
+        // Select a chat to view
+        async function selectChat(chat) {
+            currentChat = chat;
+            
+            // Update UI
+            welcomeScreen.classList.add('hidden');
+            activeChatHeader.classList.remove('hidden');
+            messagesContainer.classList.remove('hidden');
+            inputContainer.classList.remove('hidden');
+            
+            // Set active chat info
+            let chatName = chat.name;
+            let chatAvatar = chatName.charAt(0).toUpperCase();
+            
+            if (chat.type === 'direct') {
+                const otherParticipant = chat.participants.find(p => p._id !== currentUser.id);
+                if (otherParticipant) {
+                    chatName = otherParticipant.name;
+                    chatAvatar = otherParticipant.avatar;
+                    activeChatStatus.textContent = otherParticipant.isOnline ? 'online' : 'last seen recently';
+                }
+            } else {
+                activeChatStatus.textContent = `${chat.participants.length} participants`;
+            }
+            
+            activeChatName.textContent = chatName;
+            activeChatAvatar.textContent = chatAvatar;
+            
+            // Load messages
+            const messages = await loadMessages(chat._id);
+            currentChat.messages = messages;
+            renderMessages();
+            
+            // Join chat room
+            if (socket) {
+                socket.emit('join_chat', chat._id);
+                socket.emit('mark_messages_read', { chatId: chat._id });
+            }
+            
+            // Re-render chats to update active state
+            renderChats();
+        }
+
+        // Load messages for a chat
+        async function loadMessages(chatId) {
+            try {
+                const response = await fetch(`${API_BASE}/chat/${chatId}/messages`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+                
+                return data.messages;
+            } catch (error) {
+                console.error('Error loading messages:', error);
+                return [];
+            }
+        }
+
+        // Render messages in the current chat
+        function renderMessages() {
+            messagesContainer.innerHTML = '';
+            
+            if (!currentChat || !currentChat.messages || currentChat.messages.length === 0) {
+                messagesContainer.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--gray);">
+                        <p>No messages yet. Start the conversation!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            currentChat.messages.forEach(message => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${message.sender._id === currentUser.id ? 'sent' : 'received'}`;
+                
+                let messageContent = '';
+                
+                if (message.type === 'text') {
+                    messageContent = `<div class="message-text">${message.content}</div>`;
+                } else if (message.type === 'image') {
+                    messageContent = `
+                        <div class="media-message">
+                            <img src="http://localhost:3000${message.fileUrl}" alt="${message.content}" onclick="openMedia('http://localhost:3000${message.fileUrl}')">
+                        </div>
+                    `;
+                } else if (message.type === 'video') {
+                    messageContent = `
+                        <div class="media-message">
+                            <video controls>
+                                <source src="http://localhost:3000${message.fileUrl}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    `;
+                } else if (message.type === 'file') {
+                    messageContent = `
+                        <div class="file-message">
+                            <div class="file-info">
+                                <div class="file-icon">📄</div>
+                                <div class="file-details">
+                                    <div class="file-name">${message.content}</div>
+                                    <div class="file-size">${formatFileSize(message.fileSize)}</div>
+                                </div>
+                                <button class="download-btn" onclick="downloadFile('http://localhost:3000${message.fileUrl}', '${message.content}')">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                const statusIcon = message.sender._id === currentUser.id ? 
+                    '<i class="fas fa-check-double message-status"></i>' : '';
+                
+                messageDiv.innerHTML = `
+                    ${messageContent}
+                    <div class="message-time">
+                        ${formatTime(message.createdAt)} ${statusIcon}
+                    </div>
+                `;
+                
+                messagesContainer.appendChild(messageDiv);
+            });
+            
+            // Scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Send message
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            
+            if (!text || !currentChat) {
+                return;
+            }
+
+            const messageData = {
+                chatId: currentChat._id,
+                content: text,
+                type: 'text'
+            };
+
+            // Send via socket
+            socket.emit('send_message', messageData);
+            
+            // Clear input
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            sendBtn.disabled = true;
+            
+            // Stop typing indicator
+            socket.emit('typing_stop', { chatId: currentChat._id });
+        }
+
+        // Event Listeners for messaging
+        sendBtn.addEventListener('click', sendMessage);
+        
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        messageInput.addEventListener('input', () => {
+            // Auto-resize textarea
+            messageInput.style.height = 'auto';
+            messageInput.style.height = Math.min(messageInput.scrollHeight, 100) + 'px';
+            
+            // Enable/disable send button
+            sendBtn.disabled = messageInput.value.trim() === '';
+            
+            // Typing indicator
+            if (currentChat && socket) {
+                socket.emit('typing_start', {
+                    chatId: currentChat._id,
+                    userName: currentUser.name
+                });
+                
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(() => {
+                    socket.emit('typing_stop', { chatId: currentChat._id });
+                }, 1000);
+            }
+        });
+
+        // File upload
+        attachmentBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            await uploadAndSendFile(file);
+            fileInput.value = '';
+        });
+
+        async function uploadAndSendFile(file) {
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                const response = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+                
+                // Send message with file
+                const messageData = {
+                    chatId: currentChat._id,
+                    content: data.fileName,
+                    type: data.type,
+                    fileUrl: data.fileUrl,
+                    fileName: data.fileName,
+                    fileSize: data.fileSize
+                };
+                
+                socket.emit('send_message', messageData);
+                
+            } catch (error) {
+                alert('File upload failed: ' + error.message);
+            }
+        }
+
+        // New Chat Modal
+        newChatBtn.addEventListener('click', () => {
+            newChatModal.style.display = 'flex';
+        });
+
+        newGroupBtn.addEventListener('click', () => {
+            newChatModal.style.display = 'flex';
+            // Switch to group tab
+            document.querySelector('.tab-btn[data-tab="group"]').click();
+        });
+
+        closeNewChatModal.addEventListener('click', () => {
+            newChatModal.style.display = 'none';
+            // Reset form
+            document.getElementById('recipientId').value = '';
+            document.getElementById('groupName').value = '';
+            groupMembers = [];
+            renderGroupMembers();
+        });
+
+        // Tab switching in modal
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                
+                // Update active tab button
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Update active tab content
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                    if (content.id === `${tabId}Tab`) {
+                        content.classList.remove('hidden');
+                    }
+                });
+            });
+        });
+
+        // Start direct chat
+        startChatBtn.addEventListener('click', async () => {
+            const recipientId = document.getElementById('recipientId').value.trim();
+            
+            if (!recipientId) {
+                alert('Please enter a user ID');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/chat/direct`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ recipientId })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+                
+                // Close modal and select the chat
+                newChatModal.style.display = 'none';
+                document.getElementById('recipientId').value = '';
+                
+                // Reload chats and select the new one
+                await loadChats();
+                selectChat(data.chat);
+                
+            } catch (error) {
+                alert('Error starting chat: ' + error.message);
+            }
+        });
+
+        // Add member to group
+        addMemberBtn.addEventListener('click', () => {
+            const memberId = document.getElementById('addMemberId').value.trim();
+            
+            if (!memberId) {
+                alert('Please enter a user ID');
+                return;
+            }
+            
+            // Check if member is already added
+            if (groupMembers.includes(memberId)) {
+                alert('This user is already in the group');
+                return;
+            }
+            
+            groupMembers.push(memberId);
+            renderGroupMembers();
+            document.getElementById('addMemberId').value = '';
+        });
+
+        // Render group members in the modal
+        function renderGroupMembers() {
+            const groupMembersList = document.getElementById('groupMembersList');
+            groupMembersList.innerHTML = '';
+            
+            if (groupMembers.length === 0) {
+                groupMembersList.innerHTML = '<p style="padding: 12px; text-align: center; color: var(--gray);">No members added yet</p>';
+                return;
+            }
+            
+            groupMembers.forEach(memberId => {
+                const memberItem = document.createElement('div');
+                memberItem.className = 'member-item';
+                
+                const memberIdSpan = document.createElement('span');
+                memberIdSpan.textContent = memberId;
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-member';
+                removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                removeBtn.addEventListener('click', () => {
+                    groupMembers = groupMembers.filter(id => id !== memberId);
+                    renderGroupMembers();
+                });
+                
+                memberItem.appendChild(memberIdSpan);
+                memberItem.appendChild(removeBtn);
+                groupMembersList.appendChild(memberItem);
+            });
+        }
+
+        // Create a group chat
+        createGroupBtn.addEventListener('click', async () => {
+            const groupName = document.getElementById('groupName').value.trim();
+            
+            if (!groupName) {
+                alert('Please enter a group name');
+                return;
+            }
+            
+            if (groupMembers.length === 0) {
+                alert('Please add at least one member to the group');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/chat/group`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ 
+                        name: groupName,
+                        participantIds: groupMembers 
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+                
+                // Close modal and select the group
+                newChatModal.style.display = 'none';
+                document.getElementById('groupName').value = '';
+                groupMembers = [];
+                renderGroupMembers();
+                
+                // Reload chats and select the new group
+                await loadChats();
+                selectChat(data.chat);
+                
+            } catch (error) {
+                alert('Error creating group: ' + error.message);
+            }
+        });
+
+        // Back to chats (mobile)
+        backToChats.addEventListener('click', () => {
+            welcomeScreen.classList.remove('hidden');
+            activeChatHeader.classList.add('hidden');
+            messagesContainer.classList.add('hidden');
+            inputContainer.classList.add('hidden');
+            currentChat = null;
+            renderChats();
+        });
+
+        // Helper functions
+        function showError(element, message) {
+            element.textContent = message;
+            element.classList.remove('hidden');
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 24 * 60 * 60 * 1000) {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } else if (diff < 7 * 24 * 60 * 60 * 1000) {
+                return date.toLocaleDateString([], { weekday: 'short' });
+            } else {
+                return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function downloadFile(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+        }
+
+        function openMedia(url) {
+            window.open(url, '_blank');
+        }
+
+        function showTypingIndicator(data) {
+            // Remove existing typing indicator
+            hideTypingIndicator();
+            
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                ${data.userName} is typing
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingDiv = document.getElementById('typing-indicator');
+            if (typingDiv) {
+                typingDiv.remove();
+            }
+        }
+
+        function updateUserStatus(data) {
+            // Update user status in chat list and active chat
+            // This would require more complex state management
+            console.log('User status changed:', data);
+        }
+
+        // Check if user is already logged in
+        window.addEventListener('DOMContentLoaded', async () => {
+            const storedToken = localStorage.getItem('authToken');
+            const storedUser = localStorage.getItem('currentUser');
+            
+            if (storedToken && storedUser) {
+                authToken = storedToken;
+                currentUser = JSON.parse(storedUser);
+                
+                // Verify token is still valid
+                try {
+                    await loadChats();
+                    
+                    // Token is valid, initialize app
+                    authContainer.style.display = 'none';
+                    appContainer.style.display = 'block';
+                    updateUserInfo();
+                    initializeSocket();
+                    
+                } catch (error) {
+                    // Token is invalid, clear storage
+                    localStorage.removeItem('authToken');
+                    localStorage.removeItem('currentUser');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
